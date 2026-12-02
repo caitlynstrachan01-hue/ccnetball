@@ -8,6 +8,7 @@ import { DRILLS_LIBRARY_CHECKOUT_OPEN } from "@/lib/stripe-config";
 
 export const metadata = {
   title: "Netball Drills Library — The Netball Shop",
+  alternates: { canonical: "https://ccnetball.com/shop/drills-library" },
   description:
     "A members-only library of elite netball drills, filmed and coached by Caitlyn Strachan.",
 };

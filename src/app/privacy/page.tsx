@@ -1,4 +1,7 @@
-export const metadata = { title: "Privacy Policy" };
+export const metadata = {
+  title: "Privacy Policy",
+  alternates: { canonical: "https://ccnetball.com/privacy" },
+};
 
 const collected: [string, string][] = [
   ["Parent or guardian details", "Name, email, phone number"],

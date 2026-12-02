@@ -1,6 +1,9 @@
 import Link from "next/link";
 
-export const metadata = { title: "Terms & Conditions" };
+export const metadata = {
+  title: "Terms & Conditions",
+  alternates: { canonical: "https://ccnetball.com/terms" },
+};
 
 const EMAIL = "info.ccnetball@gmail.com";
 const SITE_DISPLAY = "ccnetball.com";

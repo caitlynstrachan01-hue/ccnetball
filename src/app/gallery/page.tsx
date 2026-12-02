@@ -5,6 +5,7 @@ import { Camera } from "lucide-react";
 
 export const metadata = {
   title: "Gallery",
+  alternates: { canonical: "https://ccnetball.com/gallery" },
   description:
     "Career and coaching moments from Caitlyn Strachan. Diamonds, Vixens, Firebirds, and CCNetball coaching sessions.",
 };

@@ -5,6 +5,7 @@ export const metadata = {
   title: "Session Feedback",
   description:
     "Share your feedback after a CCNetball session. Two minutes helps Caitlyn make every session better.",
+  robots: { index: false, follow: false },
 };
 
 export default function FeedbackPage() {
