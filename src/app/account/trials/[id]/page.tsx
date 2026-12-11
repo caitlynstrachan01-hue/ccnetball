@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { TrialEditor, type EditorTrial } from "./trial-editor";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,11 @@ export default async function EditTrialPage({
   } = await supabase.auth.getUser();
   if (!user) notFound();
 
-  const { data: trial } = await supabase
+  // Service-role read: column-level SELECT on trials.club_email is restricted
+  // to service_role (see migration 0026). We scope strictly to the signed-in
+  // owner so this path cannot return anyone else's row.
+  const admin = createAdminClient();
+  const { data: trial } = await admin
     .from("trials")
     .select("id, slug, name, club, club_email, display_mode, status, registration_open")
     .eq("id", id)
