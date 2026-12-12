@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
+import { allowedOrigin } from "@/lib/request-guard";
 
 export const runtime = "nodejs";
 
 const PRICE_CENTS = 1999;
 
 export async function POST(request: Request) {
+  if (!allowedOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  }
+
   const stripeKey = process.env.STRIPE_SECRET_KEY;
   if (!stripeKey) {
     return NextResponse.json(

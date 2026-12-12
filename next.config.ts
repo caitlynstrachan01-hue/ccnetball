@@ -7,14 +7,50 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   async headers() {
-    // Safe defaults that don't affect Bunny videos, Stripe or analytics.
+    // Content-Security-Policy — restricts WHERE scripts, styles, frames and
+    // network calls can come from. Any attempt to load a resource from an
+    // unlisted host (e.g. an injected tracker) is blocked by the browser.
+    //
+    // 'unsafe-inline' remains on script-src because Next.js emits inline
+    // bootstrap scripts without nonces by default. A nonce-based CSP is a
+    // follow-up; this policy still blocks loading from unknown hosts.
+    const csp = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' " +
+        "https://www.googletagmanager.com https://www.google-analytics.com " +
+        "https://connect.facebook.net " +
+        "https://us.i.posthog.com https://eu.i.posthog.com " +
+        "https://us-assets.i.posthog.com https://eu-assets.i.posthog.com " +
+        "https://js.stripe.com " +
+        "https://va.vercel-scripts.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https:",
+      "media-src 'self' blob: https:",
+      "connect-src 'self' " +
+        "https://*.supabase.co wss://*.supabase.co " +
+        "https://api.stripe.com " +
+        "https://*.google-analytics.com https://www.google-analytics.com " +
+        "https://analytics.google.com https://*.googletagmanager.com " +
+        "https://www.facebook.com https://connect.facebook.net " +
+        "https://*.i.posthog.com " +
+        "https://va.vercel-scripts.com https://vitals.vercel-insights.com",
+      "frame-src https://js.stripe.com https://hooks.stripe.com " +
+        "https://checkout.stripe.com https://iframe.mediadelivery.net",
+      "worker-src 'self' blob:",
+      "frame-ancestors 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "form-action 'self' https://checkout.stripe.com",
+    ].join("; ");
+
     return [
       {
         source: "/:path*",
         headers: [
           // Nobody can show this site inside their own page (click-jacking).
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+          { key: "Content-Security-Policy", value: csp },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(self \"https://checkout.stripe.com\")" },

@@ -20,8 +20,10 @@ import {
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 
-/** Seconds a member's video link stays valid. */
-const SIGNED_URL_TTL = 60 * 60 * 6;
+/** Seconds a member's video / download link stays valid. Kept short so a
+ *  shared or leaked URL goes stale quickly; the page re-signs on each render
+ *  so members browsing the library never see an expired link. */
+const SIGNED_URL_TTL = 60 * 30;
 
 /**
  * Load saved drills plus signed video links. Call only after the viewer's

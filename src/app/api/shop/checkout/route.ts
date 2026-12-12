@@ -7,6 +7,7 @@ import {
   type PostageOption,
 } from "@/lib/shop-physical";
 import { getPhysicalProductsByIds } from "@/lib/shop-physical.server";
+import { allowedOrigin } from "@/lib/request-guard";
 
 export const runtime = "nodejs";
 
@@ -39,6 +40,10 @@ function generateOrderNumber(): string {
 }
 
 export async function POST(request: Request) {
+  if (!allowedOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  }
+
   const stripeKey = process.env.STRIPE_SECRET_KEY;
   if (!stripeKey) {
     return NextResponse.json(

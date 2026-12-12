@@ -13,10 +13,13 @@ export async function GET() {
   if (!isAdmin) return NextResponse.json({ error: "Admins only." }, { status: 403 });
 
   const cfg = bunnyConfig();
-  const keyInfo = (k: string | null | undefined) =>
-    k
-      ? { length: k.length, hasSpacesOrNewlines: /\s/.test(k), looksLikeUuid: /^[0-9a-f-]{36}$/i.test(k.trim()) }
-      : "missing";
+  // Keep the signal (configured / malformed / missing) but never expose the
+  // key's length or any other attacker-usable metadata, even to admins.
+  const keyInfo = (k: string | null | undefined) => {
+    if (!k) return "missing";
+    if (/\s/.test(k)) return "configured (warning: contains whitespace)";
+    return "configured";
+  };
 
   const { data } = await supabase
     .from("drills")
@@ -61,7 +64,7 @@ export async function GET() {
 
   return NextResponse.json({
     serviceRoleKey,
-    libraryId: cfg?.libraryId ?? "missing",
+    libraryId: cfg?.libraryId ? "configured" : "missing",
     apiKey: keyInfo(cfg?.apiKey),
     tokenKey: keyInfo(cfg?.tokenKey),
     sampleDrill: sample?.title ?? null,

@@ -56,27 +56,47 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+/** Verify with Stripe that this session is paid AND belongs to a trial
+ *  registration. Returns false if anything is off — in which case the
+ *  page falls back to a generic confirmation with no personal data. */
+async function sessionIsPaidTrial(sessionId: string): Promise<boolean> {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) return false;
+  try {
+    const stripe = new Stripe(key);
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    return (
+      session.payment_status === "paid" &&
+      session.metadata?.trial_registration === "true"
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default async function TrialSuccessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ session_id?: string; pid?: string }>;
+  searchParams: Promise<{ session_id?: string }>;
 }) {
-  const { session_id, pid } = await searchParams;
+  const { session_id } = await searchParams;
 
   let playerName: string | null = null;
   let divisionName: string | null = null;
   let trialName: string | null = null;
   let amountCents: number | null = null;
 
-  if (session_id || pid) {
+  // Personal data (participant name, amount) only loads after Stripe tells
+  // us this session is paid. A stolen or guessed session_id can no longer
+  // print someone else's name on this page.
+  if (session_id && (await sessionIsPaidTrial(session_id))) {
     const supabase = createAdminClient();
-    if (session_id) await reconcilePayment(session_id, supabase);
-    const query = supabase
+    await reconcilePayment(session_id, supabase);
+    const { data: p } = await supabase
       .from("trial_participants")
-      .select("first_name, last_name, amount_cents, trial_id, age_group_id");
-    const { data: p } = session_id
-      ? await query.eq("stripe_session_id", session_id).maybeSingle()
-      : await query.eq("id", pid!).maybeSingle();
+      .select("first_name, last_name, amount_cents, trial_id, age_group_id")
+      .eq("stripe_session_id", session_id)
+      .maybeSingle();
 
     if (p) {
       playerName = `${p.first_name} ${p.last_name}`;

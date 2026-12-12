@@ -6,10 +6,15 @@ import {
   COURT_PLANNER_CURRENCY,
   COURT_PLANNER_PRICE_CENTS,
 } from "@/lib/stripe-config";
+import { allowedOrigin } from "@/lib/request-guard";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  if (!allowedOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  }
+
   if (!COURT_PLANNER_CHECKOUT_OPEN) {
     return NextResponse.json(
       { error: "Court Drawing checkout isn't open yet." },

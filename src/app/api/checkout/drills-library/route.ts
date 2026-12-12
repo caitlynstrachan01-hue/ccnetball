@@ -6,8 +6,13 @@ import {
   DRILLS_LIBRARY_CHECKOUT_OPEN,
   MEMBERSHIP_PRICE_IDS,
 } from "@/lib/stripe-config";
+import { allowedOrigin } from "@/lib/request-guard";
 
 export async function POST(request: Request) {
+  if (!allowedOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  }
+
   if (!DRILLS_LIBRARY_CHECKOUT_OPEN) {
     return NextResponse.json(
       { error: "Subscriptions open soon." },
