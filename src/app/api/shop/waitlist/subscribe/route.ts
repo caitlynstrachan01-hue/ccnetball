@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createLimiter, enforceLimit, getClientIp } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
+const limiter = createLimiter("shop-waitlist", 5, "1 m");
+
 export async function POST(request: Request) {
+  const gate = await enforceLimit(limiter, getClientIp(request));
+  if (!gate.allowed) return gate.response;
+
   const body = await request.json().catch(() => null);
   const productId = body?.productId;
   const email = body?.email?.trim().toLowerCase();

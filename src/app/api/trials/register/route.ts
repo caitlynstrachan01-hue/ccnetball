@@ -3,8 +3,11 @@ import Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getTrialBySlug } from "@/lib/trials.server";
 import { POSITIONS, computeFee, type Position } from "@/lib/trial-fees";
+import { createLimiter, enforceLimit, getClientIp } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
+
+const limiter = createLimiter("trial-register", 3, "1 m");
 
 type Body = {
   slug?: string;
@@ -26,6 +29,9 @@ function clean(v: unknown): string {
 }
 
 export async function POST(request: Request) {
+  const gate = await enforceLimit(limiter, getClientIp(request));
+  if (!gate.allowed) return gate.response;
+
   let body: Body;
   try {
     body = await request.json();

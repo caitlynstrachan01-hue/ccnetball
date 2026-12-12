@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { createLimiter, enforceLimit, getClientIp } from "@/lib/rate-limit";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = process.env.CONTACT_FROM_EMAIL || "CCNetball <noreply@ccnetball.com>";
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL || "info.ccnetball@gmail.com";
+
+const limiter = createLimiter("booking", 3, "1 m");
 
 const PROGRAM_LABELS: Record<string, string> = {
   "1on1": "1-on-1 / 2-on-1 Training ($160 AUD — pay on confirmation)",
@@ -38,6 +41,9 @@ function nl2br(value: string): string {
 }
 
 export async function POST(request: Request) {
+  const gate = await enforceLimit(limiter, getClientIp(request));
+  if (!gate.allowed) return gate.response;
+
   const body = await request.json();
   const {
     program,

@@ -1,11 +1,17 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { createLimiter, enforceLimit, getClientIp } from "@/lib/rate-limit";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = process.env.CONTACT_FROM_EMAIL || "CCNetball <noreply@ccnetball.com>";
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL || "info.ccnetball@gmail.com";
 
+const limiter = createLimiter("contact", 5, "1 m");
+
 export async function POST(request: Request) {
+  const gate = await enforceLimit(limiter, getClientIp(request));
+  if (!gate.allowed) return gate.response;
+
   const body = await request.json();
   const { name, email, phone, program, location, message } = body ?? {};
 
