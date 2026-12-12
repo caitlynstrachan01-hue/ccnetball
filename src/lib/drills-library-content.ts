@@ -273,6 +273,13 @@ export const DRILL_CATEGORIES: DrillCategory[] = [
       { slug: "rebound-plays", title: "Rebound plays", durationMinutes: 9, level: "Intermediate", focus: "Rebounding" },
     ],
   },
+  {
+    slug: "coaches-corner",
+    defaultSlot: "skill",
+    name: "Coaches Corner",
+    short: "Insights, strategy and professional development for coaches.",
+    drills: [],
+  },
 ];
 
 /**
