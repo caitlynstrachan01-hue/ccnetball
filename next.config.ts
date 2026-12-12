@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
         "https://analytics.google.com https://*.googletagmanager.com " +
         "https://www.facebook.com https://connect.facebook.net " +
         "https://*.i.posthog.com " +
+        "https://video.bunnycdn.com " +
         "https://va.vercel-scripts.com https://vitals.vercel-insights.com",
       "frame-src https://js.stripe.com https://hooks.stripe.com " +
         "https://checkout.stripe.com https://iframe.mediadelivery.net",
