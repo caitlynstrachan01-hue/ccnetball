@@ -229,6 +229,7 @@ export function DrillsLibraryAdmin({
     () => categories.find((c) => c.slug === categorySlug) ?? categories[0],
     [categories, categorySlug],
   );
+  const isCoachesCorner = categorySlug === "coaches-corner";
 
   const drills = library[categorySlug] ?? [];
   const drill = drills.find((d) => d.slug === drillSlug);
@@ -1050,7 +1051,9 @@ export function DrillsLibraryAdmin({
                   onChange={(v) =>
                     updateDrill({ sessionSlot: v as SessionSlotId })
                   }
-                  options={SESSION_SLOTS.map((s) => ({
+                  options={SESSION_SLOTS.filter((s) =>
+                    isCoachesCorner ? s.id === "education" : s.id !== "education",
+                  ).map((s) => ({
                     value: s.id,
                     label: s.label,
                   }))}
@@ -1109,78 +1112,96 @@ export function DrillsLibraryAdmin({
 
               {/* Description */}
               <TextArea
-                label="Description"
-                hint="A couple of sentences on what the drill is and what it's for. Every section is optional — anything left blank is hidden from members."
+                label={isCoachesCorner ? "Recap of the discussion" : "Description"}
+                hint={
+                  isCoachesCorner
+                    ? "A short recap of what the session or chat covered. Members see this as the intro."
+                    : "A couple of sentences on what the drill is and what it's for. Every section is optional — anything left blank is hidden from members."
+                }
                 value={drill.description}
                 onChange={(v) => updateDrill({ description: v })}
                 rows={3}
               />
 
-              <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                <Field
-                  label="Equipment"
-                  value={drill.equipment}
-                  placeholder="e.g. 1 ball, 4 cones, bibs"
-                  onChange={(v) => updateDrill({ equipment: v })}
-                  iconLeft={<Dumbbell className="size-4" />}
-                />
-                <Field
-                  label="Group size"
-                  value={drill.groupSize}
-                  placeholder="e.g. 3–4 players, or whole team"
-                  onChange={(v) => updateDrill({ groupSize: v })}
-                  iconLeft={<Users className="size-4" />}
-                />
-              </div>
+              {!isCoachesCorner && (
+                <div className="mt-8 grid gap-5 sm:grid-cols-2">
+                  <Field
+                    label="Equipment"
+                    value={drill.equipment}
+                    placeholder="e.g. 1 ball, 4 cones, bibs"
+                    onChange={(v) => updateDrill({ equipment: v })}
+                    iconLeft={<Dumbbell className="size-4" />}
+                  />
+                  <Field
+                    label="Group size"
+                    value={drill.groupSize}
+                    placeholder="e.g. 3–4 players, or whole team"
+                    onChange={(v) => updateDrill({ groupSize: v })}
+                    iconLeft={<Users className="size-4" />}
+                  />
+                </div>
+              )}
+
+              {!isCoachesCorner && (
+                <>
+                  <ListEditor
+                    title="Drill instructions"
+                    hint="Step by step — how to set up and run the drill."
+                    addLabel="Add instruction"
+                    placeholder="Type the next step…"
+                    values={drill.instructions}
+                    onChange={(i, v) => updateListItem("instructions", i, v)}
+                    onAdd={() => addListItem("instructions")}
+                    onRemove={(i) => removeListItem("instructions", i)}
+                  />
+                  <ListEditor
+                    sub
+                    title="Drill variations"
+                    hint="Fresh ways to run the drill so it doesn't get stale."
+                    addLabel="Add variation"
+                    values={drill.variations}
+                    onChange={(i, v) => updateListItem("variations", i, v)}
+                    onAdd={() => addListItem("variations")}
+                    onRemove={(i) => removeListItem("variations", i)}
+                  />
+                </>
+              )}
 
               <ListEditor
-                title="Drill instructions"
-                hint="Step by step — how to set up and run the drill."
-                addLabel="Add instruction"
-                placeholder="Type the next step…"
-                values={drill.instructions}
-                onChange={(i, v) => updateListItem("instructions", i, v)}
-                onAdd={() => addListItem("instructions")}
-                onRemove={(i) => removeListItem("instructions", i)}
-              />
-              <ListEditor
-                sub
-                title="Drill variations"
-                hint="Fresh ways to run the drill so it doesn't get stale."
-                addLabel="Add variation"
-                values={drill.variations}
-                onChange={(i, v) => updateListItem("variations", i, v)}
-                onAdd={() => addListItem("variations")}
-                onRemove={(i) => removeListItem("variations", i)}
-              />
-
-              <ListEditor
-                title="Key coaching points"
-                hint="Error detection and correction — what to look for and how to fix it. The first few print on session plans."
-                addLabel="Add coaching point"
+                title={isCoachesCorner ? "Key points" : "Key coaching points"}
+                hint={
+                  isCoachesCorner
+                    ? "The key points from the discussion, in numbered order."
+                    : "Error detection and correction — what to look for and how to fix it. The first few print on session plans."
+                }
+                addLabel={isCoachesCorner ? "Add key point" : "Add coaching point"}
                 values={drill.coachingPoints}
                 onChange={(i, v) => updateListItem("coachingPoints", i, v)}
                 onAdd={() => addListItem("coachingPoints")}
                 onRemove={(i) => removeListItem("coachingPoints", i)}
               />
-              <ListEditor
-                sub
-                title="How to make it harder"
-                hint="Ways to progress the drill for more advanced players."
-                values={drill.makeItHarder}
-                onChange={(i, v) => updateListItem("makeItHarder", i, v)}
-                onAdd={() => addListItem("makeItHarder")}
-                onRemove={(i) => removeListItem("makeItHarder", i)}
-              />
-              <ListEditor
-                sub
-                title="How to make it easier"
-                hint="Ways to scale the drill down for less experienced players."
-                values={drill.makeItEasier}
-                onChange={(i, v) => updateListItem("makeItEasier", i, v)}
-                onAdd={() => addListItem("makeItEasier")}
-                onRemove={(i) => removeListItem("makeItEasier", i)}
-              />
+              {!isCoachesCorner && (
+                <>
+                  <ListEditor
+                    sub
+                    title="How to make it harder"
+                    hint="Ways to progress the drill for more advanced players."
+                    values={drill.makeItHarder}
+                    onChange={(i, v) => updateListItem("makeItHarder", i, v)}
+                    onAdd={() => addListItem("makeItHarder")}
+                    onRemove={(i) => removeListItem("makeItHarder", i)}
+                  />
+                  <ListEditor
+                    sub
+                    title="How to make it easier"
+                    hint="Ways to scale the drill down for less experienced players."
+                    values={drill.makeItEasier}
+                    onChange={(i, v) => updateListItem("makeItEasier", i, v)}
+                    onAdd={() => addListItem("makeItEasier")}
+                    onRemove={(i) => removeListItem("makeItEasier", i)}
+                  />
+                </>
+              )}
 
               {/* Tags */}
               <div className="mt-8">

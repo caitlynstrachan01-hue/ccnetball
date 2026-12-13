@@ -15,6 +15,7 @@ export const SESSION_SLOTS = [
   { id: "skill", label: "Skill" },
   { id: "scrimmage", label: "Match play / half court" },
   { id: "cool-down", label: "Cool-down" },
+  { id: "education", label: "Education" },
 ] as const;
 
 export type SessionSlotId = (typeof SESSION_SLOTS)[number]["id"];
@@ -275,7 +276,7 @@ export const DRILL_CATEGORIES: DrillCategory[] = [
   },
   {
     slug: "coaches-corner",
-    defaultSlot: "skill",
+    defaultSlot: "education",
     name: "Coaches Corner",
     short: "Insights, strategy and professional development for coaches.",
     drills: [],
