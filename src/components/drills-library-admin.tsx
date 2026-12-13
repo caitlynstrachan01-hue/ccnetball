@@ -973,60 +973,62 @@ export function DrillsLibraryAdmin({
               </div>
 
               {/* Drill picture */}
-              <div className="mt-6">
-                <p className="text-sm font-bold text-foreground">
-                  Drill picture{" "}
-                  <span className="font-normal text-muted-foreground">
-                    (optional)
-                  </span>
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  A diagram, photo or court drawing. Shown under the video and
-                  printed on the skill sheet and session plans.
-                </p>
-                {(pendingImage?.preview || drill.imageUrl) && (
-                  <div className="mt-3 flex items-start gap-3">
-                    {/* Local preview or signed link — not for next/image. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={pendingImage?.preview ?? drill.imageUrl}
-                      alt="Drill picture"
-                      className="max-h-56 w-auto max-w-full rounded-xl border border-border"
-                    />
-                    <div className="flex flex-col gap-1">
-                      {pendingImage && (
-                        <span className="text-xs font-semibold text-rose-700">
-                          Not saved yet
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handleImageRemove}
-                        className="text-left text-xs font-semibold text-muted-foreground transition hover:text-red-600"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                )}
-                {!pendingImage && drill.imagePath && !drill.imageUrl && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Picture saved.
+              {!isCoachesCorner && (
+                <div className="mt-6">
+                  <p className="text-sm font-bold text-foreground">
+                    Drill picture{" "}
+                    <span className="font-normal text-muted-foreground">
+                      (optional)
+                    </span>
                   </p>
-                )}
-                <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-border/70 bg-card px-4 py-2 text-xs font-semibold text-foreground/90 transition hover:border-primary/40 hover:bg-muted">
-                  <ImageIcon className="size-3.5" />
-                  {pendingImage || drill.imagePath
-                    ? "Replace picture"
-                    : "Upload picture"}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={handleImagePick}
-                  />
-                </label>
-              </div>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    A diagram, photo or court drawing. Shown under the video and
+                    printed on the skill sheet and session plans.
+                  </p>
+                  {(pendingImage?.preview || drill.imageUrl) && (
+                    <div className="mt-3 flex items-start gap-3">
+                      {/* Local preview or signed link — not for next/image. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={pendingImage?.preview ?? drill.imageUrl}
+                        alt="Drill picture"
+                        className="max-h-56 w-auto max-w-full rounded-xl border border-border"
+                      />
+                      <div className="flex flex-col gap-1">
+                        {pendingImage && (
+                          <span className="text-xs font-semibold text-rose-700">
+                            Not saved yet
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={handleImageRemove}
+                          className="text-left text-xs font-semibold text-muted-foreground transition hover:text-red-600"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {!pendingImage && drill.imagePath && !drill.imageUrl && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Picture saved.
+                    </p>
+                  )}
+                  <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-border/70 bg-card px-4 py-2 text-xs font-semibold text-foreground/90 transition hover:border-primary/40 hover:bg-muted">
+                    <ImageIcon className="size-3.5" />
+                    {pendingImage || drill.imagePath
+                      ? "Replace picture"
+                      : "Upload picture"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={handleImagePick}
+                    />
+                  </label>
+                </div>
+              )}
 
               {/* Basics */}
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
