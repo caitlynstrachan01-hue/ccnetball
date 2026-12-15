@@ -141,6 +141,7 @@ export const SUGGESTED_TAGS: Partial<Record<SessionSlotId, string[]>> = {
   ],
   scrimmage: ["half court", "match play"],
   skill: ["attack", "defence", "half court", "match play"],
+  education: ["education"],
 };
 
 export type PlanDrill = {

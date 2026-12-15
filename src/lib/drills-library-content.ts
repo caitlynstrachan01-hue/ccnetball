@@ -281,6 +281,7 @@ export const DRILL_CATEGORIES: DrillCategory[] = [
     defaultSlot: "education",
     name: "Coaches Corner",
     short: "Insights, strategy and professional development for coaches.",
+    defaultTags: ["education"],
     drills: [],
   },
 ];
