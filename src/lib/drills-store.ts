@@ -41,6 +41,7 @@ export type DrillRow = {
   age_notes: Record<string, string> | null;
   session_slot: string | null;
   hidden: boolean;
+  created_at?: string | null;
   pdf_path?: string | null;
   coaching_points?: string[];
   drill_number?: number | null;
@@ -49,7 +50,7 @@ export type DrillRow = {
 };
 
 export const DRILL_ROW_COLUMNS =
-  "id, category_slug, slug, title, description, make_it_easier, make_it_harder, variations, video_path, duration_minutes, level, focus, sort_order, published, equipment, group_size, tags, age_groups, age_notes, session_slot, hidden";
+  "id, category_slug, slug, title, description, make_it_easier, make_it_harder, variations, video_path, duration_minutes, level, focus, sort_order, published, equipment, group_size, tags, age_groups, age_notes, session_slot, hidden, created_at";
 
 /** Columns added by migration 0004 — loaded separately so older databases still work. */
 export const DRILL_ROW_COLUMNS_WITH_PDF = `${DRILL_ROW_COLUMNS}, pdf_path`;
@@ -105,6 +106,7 @@ function applyRow(
   return {
     ...base,
     id: row.id,
+    createdAt: row.created_at ?? undefined,
     saved: true,
     // Before migration 0008 the list position doubled as the drill number.
     number: row.drill_number ?? row.sort_order + 1,

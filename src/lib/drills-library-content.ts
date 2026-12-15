@@ -65,6 +65,8 @@ export type Drill = {
   saved?: boolean;
   /** Database id — set once saved; favourites and views use it. */
   id?: string;
+  /** When the drill was first saved — drives the "New drills" section. */
+  createdAt?: string;
   /** Caitlyn's own fixed drill number — never changes when she reorders. */
   number?: number;
   /** Position in the category list (0-based); lower comes first. */
@@ -316,3 +318,19 @@ export const TOTAL_DRILL_COUNT = DRILL_CATEGORIES.reduce(
   (sum, c) => sum + c.drills.length,
   0,
 );
+
+/**
+ * "New drills" section: a drill added on or after NEW_DRILLS_START shows there
+ * (as well as in its own category) for NEW_DRILL_DAYS. The section stays
+ * hidden until NEW_DRILLS_START, so the big pre-launch upload doesn't count.
+ */
+export const NEW_DRILLS_START = "2027-01-14T00:00:00+11:00";
+export const NEW_DRILL_DAYS = 91; // about 3 months
+
+export function isNewDrill(drill: Drill, now: number = Date.now()): boolean {
+  if (!drill.createdAt) return false;
+  const added = Date.parse(drill.createdAt);
+  const start = Date.parse(NEW_DRILLS_START);
+  if (Number.isNaN(added) || now < start || added < start) return false;
+  return now - added < NEW_DRILL_DAYS * 24 * 60 * 60 * 1000;
+}

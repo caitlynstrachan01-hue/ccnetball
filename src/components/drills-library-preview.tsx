@@ -12,6 +12,7 @@ import {
   PlayCircle,
   Star,
   Target as TargetIcon,
+  Sparkles,
 } from "lucide-react";
 import {
   AGE_GROUPS,
@@ -19,11 +20,14 @@ import {
   type AgeGroupId,
   type Drill,
   type DrillCategory,
+  isNewDrill,
 } from "@/lib/drills-library-content";
 import { isEmbedUrl, type LibraryResource } from "@/lib/drills-store";
 
 /** The member's own folder of starred drills, shown as the first tab. */
 const FAVOURITES_SLUG = "favourites";
+/** Drills added in the last 3 months, shown beside their own category. */
+const NEW_SLUG = "new-drills";
 
 function recordActivity(type: string, drillId: string) {
   return fetch("/api/library/activity", {
@@ -56,6 +60,9 @@ export function DrillsLibraryPreview({
     () => new Set(initialFavourites ?? []),
   );
 
+  // Fixed when the page opens, so the list doesn't shift while browsing.
+  const [now] = useState(() => Date.now());
+
   const categories = useMemo(() => {
     const filtered = allCategories
       .map((c) => ({
@@ -75,7 +82,23 @@ export function DrillsLibraryPreview({
         .filter((d) => d.id && favourites.has(d.id))
         .map((d) => ({ ...d, slug: `${c.slug}/${d.slug}` })),
     );
-    if (!starred.length) return filtered;
+    const folders: DrillCategory[] = [];
+    const fresh = filtered
+      .flatMap((c) =>
+        c.drills
+          .filter((d) => isNewDrill(d, now))
+          .map((d) => ({ ...d, slug: `${c.slug}/${d.slug}` })),
+      )
+      .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
+    if (fresh.length)
+      folders.push({
+        slug: NEW_SLUG,
+        name: "New drills",
+        short: "Drills added in the last 3 months, newest first. Each one is also in its own category.",
+        defaultSlot: "skill",
+        drills: fresh,
+      });
+    if (!starred.length) return [...folders, ...filtered];
     const folder: DrillCategory = {
       slug: FAVOURITES_SLUG,
       name: "My favourites",
@@ -83,8 +106,8 @@ export function DrillsLibraryPreview({
       defaultSlot: "skill",
       drills: starred,
     };
-    return [folder, ...filtered];
-  }, [allCategories, ageFilter, favourites]);
+    return [...folders, folder, ...filtered];
+  }, [allCategories, ageFilter, favourites, now]);
 
   async function toggleFavourite(drillId: string) {
     const on = !favourites.has(drillId);
@@ -111,8 +134,10 @@ export function DrillsLibraryPreview({
     setDrillSlug(slug);
     setBrowsed(true);
   };
-  // Open on the first real category, not the favourites folder.
-  const firstCategory = categories.find((c) => c.slug !== FAVOURITES_SLUG);
+  // Open on the first real category, not the favourites or new folders.
+  const firstCategory = categories.find(
+    (c) => c.slug !== FAVOURITES_SLUG && c.slug !== NEW_SLUG,
+  );
   const [categorySlug, setCategorySlug] = useState<string>(
     initialCat || firstCategory?.slug || "",
   );
@@ -498,6 +523,11 @@ export function DrillsLibraryPreview({
                       : "inline-flex items-center gap-2 rounded-full border border-border/70 bg-background px-4 py-2 text-xs font-semibold text-foreground/80 transition hover:border-primary/40 hover:bg-muted"
                   }
                 >
+                  {cat.slug === NEW_SLUG && (
+                    <Sparkles
+                      className={active ? "size-3.5" : "size-3.5 text-primary"}
+                    />
+                  )}
                   {cat.slug === FAVOURITES_SLUG && (
                     <Star
                       className={
@@ -564,6 +594,11 @@ export function DrillsLibraryPreview({
                       <span className="absolute left-2 top-2 rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
                         #{i + 1}
                       </span>
+                      {category.slug !== NEW_SLUG && isNewDrill(drill, now) && (
+                        <span className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                          New
+                        </span>
+                      )}
                       {drill.id && favourites.has(drill.id) && (
                         <Star className="absolute bottom-2 right-2 size-4 fill-amber-300 text-amber-300 drop-shadow" />
                       )}
