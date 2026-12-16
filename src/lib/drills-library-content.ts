@@ -257,7 +257,7 @@ export const DRILL_CATEGORIES: DrillCategory[] = [
   {
     slug: "team-bonding",
     defaultSlot: "team-drill",
-    name: "Team Bonding",
+    name: "Team Building",
     short: "Games and activities that build connection and trust within the squad.",
     drills: [],
   },
