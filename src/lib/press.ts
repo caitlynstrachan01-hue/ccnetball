@@ -12,6 +12,30 @@ export type PressItem = {
 
 export const PRESS_ITEMS: PressItem[] = [
   {
+    id: "riverine-herald-national-spotlight-2026",
+    source: "Riverine Herald",
+    date: "7 Dec 2026",
+    tag: "Coaching",
+    headline: "Echuca's Strachan steps into national netball spotlight",
+    quote:
+      "My job is to keep them developing and to keep challenging how they think about the game.",
+    attribution: "Caitlyn Strachan",
+    href: "https://www.riverineherald.com.au/sport/echucas-strachan-steps-into-national-netball-spotlight/",
+    linkLabel: "Read the full article",
+  },
+  {
+    id: "firebirds-reserves-head-coach-2027",
+    source: "Queensland Firebirds",
+    date: "2 Dec 2026",
+    tag: "Coaching",
+    headline: "Firebirds champion Caitlyn Strachan named 2027 Reserves Head Coach",
+    quote:
+      "I'm really excited to be working in the reserve space and linking back in with the Queensland Firebirds.",
+    attribution: "Caitlyn Strachan",
+    href: "https://firebirds.net.au/news/firebirds-champion-caitlyn-strachan-named-2027-reserves-head-coach",
+    linkLabel: "Read the full article",
+  },
+  {
     id: "netball-qld-elite-coach-2026",
     source: "Netball Queensland",
     date: "19 Oct 2026",
