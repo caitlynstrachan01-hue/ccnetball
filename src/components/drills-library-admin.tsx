@@ -16,6 +16,7 @@ import {
   PlayCircle,
   Plus,
   Save,
+  Sparkles,
   Tag,
   Trash2,
   Upload,
@@ -24,6 +25,9 @@ import {
 } from "lucide-react";
 import {
   AGE_GROUPS,
+  NEW_DRILLS_LIMIT,
+  NEW_TAG,
+  newDrillsLive,
   SESSION_SLOTS,
   type AgeGroupId,
   type Drill,
@@ -242,8 +246,28 @@ export function DrillsLibraryAdmin({
     const set = new Set<string>();
     for (const list of Object.values(library))
       for (const d of list) for (const t of d.tags) set.add(t);
+    set.delete(NEW_TAG); // Has its own button.
     return [...set].sort();
   }, [library]);
+
+  // Hand-picked drills for the "New drills" section on launch day.
+  const [pickingNew] = useState(() => !newDrillsLive());
+  const newPickCount = useMemo(
+    () =>
+      Object.values(library)
+        .flat()
+        .filter((d) => d.tags.includes(NEW_TAG)).length,
+    [library],
+  );
+
+  function toggleNewPick() {
+    if (!drill) return;
+    if (drill.tags.includes(NEW_TAG)) {
+      updateDrill({ tags: drill.tags.filter((t) => t !== NEW_TAG) });
+    } else if (newPickCount < NEW_DRILLS_LIMIT) {
+      updateDrill({ tags: [...drill.tags, NEW_TAG] });
+    }
+  }
 
   function updateDrill(patch: Partial<EditableDrill>) {
     setLibrary((prev) => ({
@@ -299,6 +323,11 @@ export function DrillsLibraryAdmin({
   function addTag(raw: string) {
     if (!drill) return;
     const tag = normaliseTag(raw);
+    if (tag === NEW_TAG) {
+      if (pickingNew && !drill.tags.includes(NEW_TAG)) toggleNewPick();
+      setTagDraft("");
+      return;
+    }
     if (tag && !drill.tags.includes(tag)) {
       updateDrill({ tags: [...drill.tags, tag] });
     }
@@ -1111,6 +1140,46 @@ export function DrillsLibraryAdmin({
                   })}
                 </div>
               </div>
+
+              {/* Launch picks for the "New drills" section */}
+              {pickingNew && (
+                <div className="mt-8">
+                  <p className="text-sm font-bold text-foreground">
+                    New drills at launch
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Pick up to {NEW_DRILLS_LIMIT} drills for the &quot;New
+                    drills&quot; section on 14 January, then press Save. Drills
+                    added from that day join it automatically.
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={toggleNewPick}
+                      aria-pressed={drill.tags.includes(NEW_TAG)}
+                      disabled={
+                        !drill.tags.includes(NEW_TAG) &&
+                        newPickCount >= NEW_DRILLS_LIMIT
+                      }
+                      className={
+                        drill.tags.includes(NEW_TAG)
+                          ? "inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                          : "inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground/80 transition hover:border-primary/40 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                      }
+                    >
+                      {drill.tags.includes(NEW_TAG) ? (
+                        <Check className="size-4" />
+                      ) : (
+                        <Sparkles className="size-4" />
+                      )}
+                      Show as new
+                    </button>
+                    <span className="text-xs font-semibold text-muted-foreground">
+                      {newPickCount} of {NEW_DRILLS_LIMIT} picked
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {/* Description */}
               <TextArea

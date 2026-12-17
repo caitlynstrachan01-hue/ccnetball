@@ -9,6 +9,7 @@ import {
   loadFavouriteDrillIds,
   loadLibraryResources,
 } from "@/lib/drills-store.server";
+import { newDrillIds } from "@/lib/drills-library-content";
 import {
   filterCategoriesForAccess,
   getMembership,
@@ -172,6 +173,7 @@ export default async function LibraryPage({
             key={previewAs?.id ?? "own"}
             categories={categories}
             initialFavourites={favourites}
+            newIds={newDrillIds(allCategories)}
             initialDrill={drill}
             resources={resources}
           />

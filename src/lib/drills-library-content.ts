@@ -321,17 +321,41 @@ export const TOTAL_DRILL_COUNT = DRILL_CATEGORIES.reduce(
 );
 
 /**
- * "New drills" section: a drill added on or after NEW_DRILLS_START shows there
- * (as well as in its own category) for NEW_DRILL_DAYS. The section stays
- * hidden until NEW_DRILLS_START, so the big pre-launch upload doesn't count.
+ * "New drills" section: the newest NEW_DRILLS_LIMIT drills, shown there as well
+ * as in their own category. Hidden until NEW_DRILLS_START. Caitlyn hand-picks
+ * the launch set (the NEW_TAG tag, set on the admin page); every drill added
+ * from the start date counts automatically and pushes the oldest out.
  */
 export const NEW_DRILLS_START = "2027-01-14T00:00:00+11:00";
-export const NEW_DRILL_DAYS = 91; // about 3 months
+export const NEW_DRILLS_LIMIT = 20;
+export const NEW_TAG = "new";
 
-export function isNewDrill(drill: Drill, now: number = Date.now()): boolean {
-  if (!drill.createdAt) return false;
-  const added = Date.parse(drill.createdAt);
+/** Empty spots waiting for a real drill. */
+const PLACEHOLDER_TITLES = new Set(["", "new drill", "unknown"]);
+
+export function newDrillsLive(now: number = Date.now()): boolean {
+  return now >= Date.parse(NEW_DRILLS_START);
+}
+
+/** Ids of the drills in the "New drills" section, newest first. */
+export function newDrillIds(
+  categories: DrillCategory[],
+  now: number = Date.now(),
+): string[] {
+  if (!newDrillsLive(now)) return [];
   const start = Date.parse(NEW_DRILLS_START);
-  if (Number.isNaN(added) || now < start || added < start) return false;
-  return now - added < NEW_DRILL_DAYS * 24 * 60 * 60 * 1000;
+  return categories
+    .flatMap((c) => c.drills)
+    .flatMap((d) => {
+      if (!d.id || !d.createdAt) return [];
+      if (PLACEHOLDER_TITLES.has(d.title.trim().toLowerCase())) return [];
+      const added = Date.parse(d.createdAt);
+      const automatic = added >= start;
+      if (!automatic && !d.tags?.includes(NEW_TAG)) return [];
+      return [{ id: d.id, added }];
+    })
+    // Launch picks were all added earlier, so they sort below later drills.
+    .sort((a, b) => b.added - a.added)
+    .slice(0, NEW_DRILLS_LIMIT)
+    .map((d) => d.id);
 }

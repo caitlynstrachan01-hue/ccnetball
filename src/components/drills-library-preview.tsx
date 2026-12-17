@@ -20,14 +20,16 @@ import {
   type AgeGroupId,
   type Drill,
   type DrillCategory,
-  isNewDrill,
+  NEW_TAG,
 } from "@/lib/drills-library-content";
 import { isEmbedUrl, type LibraryResource } from "@/lib/drills-store";
 
 /** The member's own folder of starred drills, shown as the first tab. */
 const FAVOURITES_SLUG = "favourites";
-/** Drills added in the last 3 months, shown beside their own category. */
+/** The newest drills, shown here as well as in their own category. */
 const NEW_SLUG = "new-drills";
+
+const NO_IDS: string[] = [];
 
 function recordActivity(type: string, drillId: string) {
   return fetch("/api/library/activity", {
@@ -42,8 +44,11 @@ export function DrillsLibraryPreview({
   categories: allCategories = DRILL_CATEGORIES,
   initialDrill,
   initialFavourites,
+  newIds = NO_IDS,
   resources = [],
 }: {
+  /** Drills in the "New drills" section, newest first. */
+  newIds?: string[];
   /** Drill ids the member has starred — omit to hide favourites. */
   initialFavourites?: string[];
   /** General downloads shown until the member clicks into a drill. */
@@ -59,9 +64,6 @@ export function DrillsLibraryPreview({
   const [favourites, setFavourites] = useState<Set<string>>(
     () => new Set(initialFavourites ?? []),
   );
-
-  // Fixed when the page opens, so the list doesn't shift while browsing.
-  const [now] = useState(() => Date.now());
 
   const categories = useMemo(() => {
     const filtered = allCategories
@@ -86,15 +88,15 @@ export function DrillsLibraryPreview({
     const fresh = filtered
       .flatMap((c) =>
         c.drills
-          .filter((d) => isNewDrill(d, now))
+          .filter((d) => d.id && newIds.includes(d.id))
           .map((d) => ({ ...d, slug: `${c.slug}/${d.slug}` })),
       )
-      .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
+      .sort((a, b) => newIds.indexOf(a.id!) - newIds.indexOf(b.id!));
     if (fresh.length)
       folders.push({
         slug: NEW_SLUG,
         name: "New drills",
-        short: "Drills added in the last 3 months, newest first. Each one is also in its own category.",
+        short: "The latest drills, newest first. Each one is also in its own category.",
         defaultSlot: "skill",
         drills: fresh,
       });
@@ -107,7 +109,7 @@ export function DrillsLibraryPreview({
       drills: starred,
     };
     return [...folders, folder, ...filtered];
-  }, [allCategories, ageFilter, favourites, now]);
+  }, [allCategories, ageFilter, favourites, newIds]);
 
   async function toggleFavourite(drillId: string) {
     const on = !favourites.has(drillId);
@@ -355,7 +357,7 @@ export function DrillsLibraryPreview({
                       {a.label} {a.range}
                     </span>
                   ))}
-                  {activeDrill.tags?.map((t) => (
+                  {activeDrill.tags?.filter((t) => t !== NEW_TAG).map((t) => (
                     <span
                       key={t}
                       className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary"
@@ -594,7 +596,7 @@ export function DrillsLibraryPreview({
                       <span className="absolute left-2 top-2 rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
                         #{i + 1}
                       </span>
-                      {category.slug !== NEW_SLUG && isNewDrill(drill, now) && (
+                      {category.slug !== NEW_SLUG && drill.id && newIds.includes(drill.id) && (
                         <span className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
                           New
                         </span>
