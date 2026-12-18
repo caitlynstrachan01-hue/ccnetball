@@ -156,7 +156,7 @@ export const DRILL_CATEGORIES: DrillCategory[] = [
       makeItHarder: ["Introduce a ball – feed at any cone"],
       makeItEasier: ["Footwork pattern only, no ball"],
       variations: [
-        "Run the pattern as footwork only, or introduce a ball straight away – the ball can be fed at any cone",
+        "Run the pattern as footwork only, or introduce a ball at any time – the ball can be fed at any cone",
       ],
     },
     name: "Footwork",
