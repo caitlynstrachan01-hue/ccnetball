@@ -150,6 +150,8 @@ export const DRILL_CATEGORIES: DrillCategory[] = [
         "Swing the arms through with every drive",
         "Vision always on the thrower",
         "Small, controlled steps approaching each change of angle",
+        "Take ball strongly, with a balanced stance",
+        "Strong, accurate pass back to thrower",
       ],
       makeItHarder: ["Introduce a ball – feed at any cone"],
       makeItEasier: ["Footwork pattern only, no ball"],
