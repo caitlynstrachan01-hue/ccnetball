@@ -90,6 +90,11 @@ export type DrillCategory = {
   defaultDurationMinutes?: number;
   /** Group size filled in automatically on new drills (Caitlyn can change it). */
   defaultGroupSize?: string;
+  /** Starting text for new drills — Caitlyn edits or clears it per drill. */
+  defaultText?: Pick<
+    Drill,
+    "coachingPoints" | "makeItHarder" | "makeItEasier" | "variations"
+  >;
   /** Tags added automatically to new drills in this category. */
   defaultTags?: string[];
 };
@@ -139,6 +144,19 @@ export const DRILL_CATEGORIES: DrillCategory[] = [
     defaultSlot: "ball-footwork",
     defaultDurationMinutes: 5,
     defaultGroupSize: "2-3",
+    defaultText: {
+      coachingPoints: [
+        "Body angle: hips facing the thrower at all times",
+        "Swing the arms through with every drive",
+        "Vision always on the thrower",
+        "Small, controlled steps approaching each change of angle",
+      ],
+      makeItHarder: ["Introduce a ball – feed at any cone"],
+      makeItEasier: ["Footwork pattern only, no ball"],
+      variations: [
+        "Run the pattern as footwork only, or introduce a ball straight away – the ball can be fed at any cone",
+      ],
+    },
     name: "Footwork",
     short: "The foundation everything else is built on.",
     displayCount: "19",

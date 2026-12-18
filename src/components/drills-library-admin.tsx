@@ -581,6 +581,7 @@ export function DrillsLibraryAdmin({
     const slug = `drill-${stamp()}`;
     const fresh = toEditable(
       {
+        ...category.defaultText,
         slug,
         title: "New drill",
         durationMinutes: category.defaultDurationMinutes ?? 0,
