@@ -21,6 +21,7 @@ import {
   type Drill,
   type DrillCategory,
   NEW_TAG,
+  instructionsHeading,
 } from "@/lib/drills-library-content";
 import { isEmbedUrl, type LibraryResource } from "@/lib/drills-store";
 
@@ -415,7 +416,11 @@ export function DrillsLibraryPreview({
               )}
               <DrillList
                 ordered
-                title="Drill instructions"
+                title={instructionsHeading(
+                  activeDrill.slug.includes("/")
+                    ? activeDrill.slug
+                    : category.slug,
+                )}
                 items={activeDrill.instructions}
               />
               <DrillList
@@ -709,7 +714,13 @@ function DrillSheet({
         <p className="mt-3 whitespace-pre-line">{drill.description}</p>
       )}
 
-      {section("Drill instructions", drill.instructions, true)}
+      {section(
+        instructionsHeading(
+          drill.slug.includes("/") ? drill.slug : category.slug,
+        ),
+        drill.instructions,
+        true,
+      )}
       {section("Drill variations", drill.variations)}
 
       <div className="columns-2 gap-6">

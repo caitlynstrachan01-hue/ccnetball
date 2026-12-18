@@ -359,3 +359,14 @@ export function newDrillIds(
     .slice(0, NEW_DRILLS_LIMIT)
     .map((d) => d.id);
 }
+
+/**
+ * Heading for a drill's step-by-step list. Pass the drill's own category —
+ * drills in the favourites/new folders carry it as "category/slug".
+ */
+export function instructionsHeading(categorySlug: string): string {
+  const home = categorySlug.split("/")[0];
+  return home === "attack-centre-pass" || home === "defence-centre-pass"
+    ? "Centre Pass Steps"
+    : "Drill instructions";
+}

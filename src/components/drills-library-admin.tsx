@@ -27,6 +27,7 @@ import {
   AGE_GROUPS,
   NEW_DRILLS_LIMIT,
   NEW_TAG,
+  instructionsHeading,
   newDrillsLive,
   SESSION_SLOTS,
   type AgeGroupId,
@@ -1216,7 +1217,7 @@ export function DrillsLibraryAdmin({
               {!isCoachesCorner && (
                 <>
                   <ListEditor
-                    title="Drill instructions"
+                    title={instructionsHeading(categorySlug)}
                     hint="Step by step — how to set up and run the drill."
                     addLabel="Add instruction"
                     placeholder="Type the next step…"
@@ -1401,7 +1402,7 @@ export function DrillsLibraryAdmin({
               </div>
             </div>
 
-            <MemberPreview drill={drill} />
+            <MemberPreview drill={drill} categorySlug={categorySlug} />
           </>
         )}
       </div>
@@ -1410,7 +1411,13 @@ export function DrillsLibraryAdmin({
 }
 
 /** Mirrors how the drill reads inside the members library. */
-function MemberPreview({ drill }: { drill: EditableDrill }) {
+function MemberPreview({
+  drill,
+  categorySlug,
+}: {
+  drill: EditableDrill;
+  categorySlug: string;
+}) {
   return (
     <div className="mt-8 rounded-2xl border border-border/70 bg-background p-6">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
@@ -1458,7 +1465,10 @@ function MemberPreview({ drill }: { drill: EditableDrill }) {
           )}
         </p>
       )}
-      <PreviewList title="Drill instructions" items={drill.instructions} />
+      <PreviewList
+        title={instructionsHeading(categorySlug)}
+        items={drill.instructions}
+      />
       <PreviewList title="Drill variations" items={drill.variations} />
       <PreviewList title="Key coaching points" items={drill.coachingPoints} />
       <PreviewList title="How to make it harder" items={drill.makeItHarder} />
