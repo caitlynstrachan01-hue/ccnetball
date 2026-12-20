@@ -387,6 +387,34 @@ export function newDrillIds(
 }
 
 /**
+ * Drills that appear in two categories. Saving either one copies its written
+ * text (description, steps, coaching points, variations, upscale, downscale)
+ * to the other. Title, video, diagram, equipment and group size stay separate.
+ */
+export const LINKED_DRILLS: ReadonlyArray<
+  readonly [
+    { category: string; number: number },
+    { category: string; number: number },
+  ]
+> = [
+  [{ category: "team-bonding", number: 15 }, { category: "warm-up", number: 53 }],
+  [{ category: "team-bonding", number: 16 }, { category: "warm-up", number: 54 }],
+  [{ category: "team-bonding", number: 17 }, { category: "warm-up", number: 55 }],
+];
+
+/** The other half of a linked pair, if this drill is in one. */
+export function linkedDrill(
+  category: string,
+  number: number | undefined,
+): { category: string; number: number } | undefined {
+  for (const [a, b] of LINKED_DRILLS) {
+    if (a.category === category && a.number === number) return b;
+    if (b.category === category && b.number === number) return a;
+  }
+  return undefined;
+}
+
+/**
  * Heading for a drill's step-by-step list. Pass the drill's own category —
  * drills in the favourites/new folders carry it as "category/slug".
  */

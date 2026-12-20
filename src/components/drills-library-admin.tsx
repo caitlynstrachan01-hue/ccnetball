@@ -28,6 +28,7 @@ import {
   NEW_DRILLS_LIMIT,
   NEW_TAG,
   instructionsHeading,
+  linkedDrill,
   newDrillsLive,
   SESSION_SLOTS,
   type AgeGroupId,
@@ -109,6 +110,10 @@ function friendlyError(message: string) {
   return `Couldn't save: ${message}`;
 }
 
+function categoryNameFrom(categories: DrillCategory[], slug: string) {
+  return categories.find((c) => c.slug === slug)?.name ?? slug;
+}
+
 function buildInitialLibrary(categories: DrillCategory[]): Library {
   const lib: Library = {};
   for (const cat of categories) {
@@ -184,6 +189,7 @@ export function DrillsLibraryAdmin({
   /** Where new uploads go — Bunny Stream once it's configured. */
   videoHost: "bunny" | "supabase";
 }) {
+  const categoryName = (slug: string) => categoryNameFrom(categories, slug);
   const [library, setLibrary] = useState<Library>(() =>
     buildInitialLibrary(categories),
   );
@@ -519,6 +525,47 @@ export function DrillsLibraryAdmin({
       return;
     }
 
+    // Linked drill (same drill in two categories): copy the written text over.
+    const twin = linkedDrill(categorySlug, drill.number);
+    let twinFailed = false;
+    if (twin) {
+      const shared = {
+        description: drill.description.trim() || null,
+        instructions: clean(drill.instructions),
+        coaching_points: clean(drill.coachingPoints),
+        variations: clean(drill.variations),
+        make_it_harder: clean(drill.makeItHarder),
+        make_it_easier: clean(drill.makeItEasier),
+      };
+      const { error: twinError } = await supabase
+        .from("drills")
+        .update(shared)
+        .eq("category_slug", twin.category)
+        .eq("drill_number", twin.number)
+        .eq("hidden", false);
+      if (twinError) {
+        twinFailed = true;
+      } else {
+        const asList = (list: string[]) => (list.length ? list : [""]);
+        setLibrary((prev) => ({
+          ...prev,
+          [twin.category]: (prev[twin.category] ?? []).map((d) =>
+            d.number === twin.number && d.saved
+              ? {
+                  ...d,
+                  description: shared.description ?? "",
+                  instructions: asList(shared.instructions),
+                  coachingPoints: asList(shared.coaching_points),
+                  variations: asList(shared.variations),
+                  makeItHarder: asList(shared.make_it_harder),
+                  makeItEasier: asList(shared.make_it_easier),
+                }
+              : d,
+          ),
+        }));
+      }
+    }
+
     // Replaced video — tidy up the old file so storage doesn't fill up.
     if (pendingVideo && previousPath && previousPath !== videoPath) {
       await removeOldVideo(previousPath).catch(() => {});
@@ -539,6 +586,14 @@ export function DrillsLibraryAdmin({
     }
     if (imagePath) savedImagePaths.current[key] = imagePath;
     else delete savedImagePaths.current[key];
+    if (twin) {
+      const twinName = categoryName(twin.category);
+      setNotice(
+        twinFailed
+          ? `Saved — but the text couldn't be copied to ${twinName} #${twin.number}. Try saving again.`
+          : `Saved — the text was also copied to ${twinName} #${twin.number}.`,
+      );
+    }
     if (pendingVideo && videoHost === "bunny") {
       setNotice(
         "Video uploaded. Bunny is preparing it for streaming — members can watch it in a few minutes.",
@@ -930,6 +985,15 @@ export function DrillsLibraryAdmin({
                 {saveButton}
               </div>
 
+              {linkedDrill(categorySlug, drill.number) && (
+                <p className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-900">
+                  This drill also appears in{" "}
+                  {categoryName(linkedDrill(categorySlug, drill.number)!.category)}{" "}
+                  #{linkedDrill(categorySlug, drill.number)!.number}. Saving
+                  copies the description, steps, coaching points, variations,
+                  upscale and downscale to it.
+                </p>
+              )}
               {saveState.status === "error" && (
                 <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
                   {saveState.message}
