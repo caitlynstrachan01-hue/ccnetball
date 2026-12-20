@@ -234,6 +234,12 @@ export const DRILL_CATEGORIES: DrillCategory[] = [
   {
     slug: "attack-centre-pass",
     defaultSlot: "skill",
+    defaultText: {
+      coachingPoints: [],
+      makeItHarder: ["100% defence"],
+      makeItEasier: ["No defence or limit defence intensity"],
+      variations: [],
+    },
     name: "Centre Pass - Attack",
     short: "Structures for when your team has the centre pass.",
     displayCount: "15",
