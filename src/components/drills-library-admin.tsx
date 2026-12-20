@@ -525,12 +525,18 @@ export function DrillsLibraryAdmin({
       return;
     }
 
-    // Linked drill (same drill in two categories): copy the written text over.
+    // Linked drill (same drill in two categories): copy everything that
+    // describes the drill itself, so both copies always match.
     const twin = linkedDrill(categorySlug, drill.number);
     let twinFailed = false;
     if (twin) {
       const shared = {
+        title: drill.title.trim(),
         description: drill.description.trim() || null,
+        equipment: drill.equipment.trim() || null,
+        group_size: drill.groupSize.trim() || null,
+        video_path: videoPath ?? null,
+        image_path: imagePath ?? null,
         instructions: clean(drill.instructions),
         coaching_points: clean(drill.coachingPoints),
         variations: clean(drill.variations),
@@ -553,7 +559,14 @@ export function DrillsLibraryAdmin({
             d.number === twin.number && d.saved
               ? {
                   ...d,
+                  title: shared.title,
                   description: shared.description ?? "",
+                  equipment: shared.equipment ?? "",
+                  groupSize: shared.group_size ?? "",
+                  videoPath,
+                  videoUrl: drill.videoUrl,
+                  imagePath,
+                  imageUrl: pendingImage?.preview ?? drill.imageUrl,
                   instructions: asList(shared.instructions),
                   coachingPoints: asList(shared.coaching_points),
                   variations: asList(shared.variations),
@@ -567,7 +580,13 @@ export function DrillsLibraryAdmin({
     }
 
     // Replaced video — tidy up the old file so storage doesn't fill up.
-    if (pendingVideo && previousPath && previousPath !== videoPath) {
+    // If the linked copy didn't update, it may still point at the old files.
+    if (
+      !twinFailed &&
+      pendingVideo &&
+      previousPath &&
+      previousPath !== videoPath
+    ) {
       await removeOldVideo(previousPath).catch(() => {});
     }
     if (savedPdfPath && savedPdfPath !== pdfPath) {
@@ -578,7 +597,7 @@ export function DrillsLibraryAdmin({
     }
     if (pdfPath) savedPdfPaths.current[key] = pdfPath;
     else delete savedPdfPaths.current[key];
-    if (savedImagePath && savedImagePath !== imagePath) {
+    if (!twinFailed && savedImagePath && savedImagePath !== imagePath) {
       await supabase.storage
         .from(DRILL_VIDEO_BUCKET)
         .remove([savedImagePath])
@@ -590,8 +609,8 @@ export function DrillsLibraryAdmin({
       const twinName = categoryName(twin.category);
       setNotice(
         twinFailed
-          ? `Saved — but the text couldn't be copied to ${twinName} #${twin.number}. Try saving again.`
-          : `Saved — the text was also copied to ${twinName} #${twin.number}.`,
+          ? `Saved — but ${twinName} #${twin.number} couldn't be updated to match. Try saving again.`
+          : `Saved — ${twinName} #${twin.number} was updated to match.`,
       );
     }
     if (pendingVideo && videoHost === "bunny") {
@@ -988,10 +1007,13 @@ export function DrillsLibraryAdmin({
               {linkedDrill(categorySlug, drill.number) && (
                 <p className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-900">
                   This drill also appears in{" "}
-                  {categoryName(linkedDrill(categorySlug, drill.number)!.category)}{" "}
+                  {categoryName(
+                    linkedDrill(categorySlug, drill.number)!.category,
+                  )}{" "}
                   #{linkedDrill(categorySlug, drill.number)!.number}. Saving
-                  copies the description, steps, coaching points, variations,
-                  upscale and downscale to it.
+                  updates it to match: name, description, steps, coaching
+                  points, variations, upscale, downscale, equipment, group size,
+                  video and diagram.
                 </p>
               )}
               {saveState.status === "error" && (
@@ -1149,7 +1171,9 @@ export function DrillsLibraryAdmin({
                     updateDrill({ sessionSlot: v as SessionSlotId })
                   }
                   options={SESSION_SLOTS.filter((s) =>
-                    isCoachesCorner ? s.id === "education" : s.id !== "education",
+                    isCoachesCorner
+                      ? s.id === "education"
+                      : s.id !== "education",
                   ).map((s) => ({
                     value: s.id,
                     label: s.label,
@@ -1249,7 +1273,9 @@ export function DrillsLibraryAdmin({
 
               {/* Description */}
               <TextArea
-                label={isCoachesCorner ? "Recap of the discussion" : "Description"}
+                label={
+                  isCoachesCorner ? "Recap of the discussion" : "Description"
+                }
                 hint={
                   isCoachesCorner
                     ? "A short recap of what the session or chat covered. Members see this as the intro."
@@ -1311,7 +1337,9 @@ export function DrillsLibraryAdmin({
                     ? "The key points from the discussion, in numbered order."
                     : "Error detection and correction — what to look for and how to fix it. The first few print on session plans."
                 }
-                addLabel={isCoachesCorner ? "Add key point" : "Add coaching point"}
+                addLabel={
+                  isCoachesCorner ? "Add key point" : "Add coaching point"
+                }
                 values={drill.coachingPoints}
                 onChange={(i, v) => updateListItem("coachingPoints", i, v)}
                 onAdd={() => addListItem("coachingPoints")}

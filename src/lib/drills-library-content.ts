@@ -387,9 +387,10 @@ export function newDrillIds(
 }
 
 /**
- * Drills that appear in two categories. Saving either one copies its written
- * text (description, steps, coaching points, variations, upscale, downscale)
- * to the other. Title, video, diagram, equipment and group size stay separate.
+ * Drills that appear in two categories. Saving either one copies its name,
+ * text (description, steps, coaching points, variations, upscale, downscale),
+ * equipment, group size, video and diagram to the other. Tags, age groups,
+ * session slot and number stay per category.
  */
 export const LINKED_DRILLS: ReadonlyArray<
   readonly [
