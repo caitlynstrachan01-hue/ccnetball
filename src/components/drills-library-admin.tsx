@@ -399,6 +399,34 @@ export function DrillsLibraryAdmin({
     }
 
     const supabase = createClient();
+
+    // Safety check: if this drill was saved somewhere else (another tab, or
+    // by Claude) since this page loaded, saving now would overwrite that with
+    // the old version shown here. Stop before uploading anything.
+    if (drill.saved && !drill.unsaved && drill.updatedAt) {
+      const { data: current, error: checkError } = await supabase
+        .from("drills")
+        .select("updated_at")
+        .eq("category_slug", categorySlug)
+        .eq("slug", drill.slug)
+        .maybeSingle();
+      if (checkError) {
+        setSaveState({
+          status: "error",
+          message: friendlyError(checkError.message),
+        });
+        return;
+      }
+      if (current?.updated_at && current.updated_at !== drill.updatedAt) {
+        setSaveState({
+          status: "error",
+          message:
+            "Not saved — this drill has been changed since you opened this page. Refresh the page to see the latest version, then make your change again.",
+        });
+        return;
+      }
+    }
+
     const key = drillKey;
     const previousPath = drill.videoPath;
     let videoPath = previousPath;
@@ -490,36 +518,40 @@ export function DrillsLibraryAdmin({
       const note = drill.ageNotes[id]?.trim();
       if (note) ageNotes[id] = note;
     }
-    const { error } = await supabase.from("drills").upsert(
-      {
-        category_slug: categorySlug,
-        slug: drill.slug,
-        title: drill.title.trim(),
-        description: drill.description.trim() || null,
-        equipment: drill.equipment.trim() || null,
-        group_size: drill.groupSize.trim() || null,
-        make_it_easier: clean(drill.makeItEasier),
-        coaching_points: clean(drill.coachingPoints),
-        instructions: clean(drill.instructions),
-        make_it_harder: clean(drill.makeItHarder),
-        variations: clean(drill.variations),
-        tags: drill.tags,
-        age_groups: drill.ageGroups,
-        age_notes: ageNotes,
-        session_slot: drill.sessionSlot,
-        video_path: videoPath ?? null,
-        pdf_path: pdfPath ?? null,
-        image_path: imagePath ?? null,
-        duration_minutes: drill.durationMinutes || null,
-        focus: drill.focus,
-        sort_order:
-          drill.order ?? drills.findIndex((d) => d.slug === drill.slug),
-        drill_number: drill.number,
-        published: true,
-        hidden: false,
-      },
-      { onConflict: "category_slug,slug" },
-    );
+    const { data: savedRow, error } = await supabase
+      .from("drills")
+      .upsert(
+        {
+          category_slug: categorySlug,
+          slug: drill.slug,
+          title: drill.title.trim(),
+          description: drill.description.trim() || null,
+          equipment: drill.equipment.trim() || null,
+          group_size: drill.groupSize.trim() || null,
+          make_it_easier: clean(drill.makeItEasier),
+          coaching_points: clean(drill.coachingPoints),
+          instructions: clean(drill.instructions),
+          make_it_harder: clean(drill.makeItHarder),
+          variations: clean(drill.variations),
+          tags: drill.tags,
+          age_groups: drill.ageGroups,
+          age_notes: ageNotes,
+          session_slot: drill.sessionSlot,
+          video_path: videoPath ?? null,
+          pdf_path: pdfPath ?? null,
+          image_path: imagePath ?? null,
+          duration_minutes: drill.durationMinutes || null,
+          focus: drill.focus,
+          sort_order:
+            drill.order ?? drills.findIndex((d) => d.slug === drill.slug),
+          drill_number: drill.number,
+          published: true,
+          hidden: false,
+        },
+        { onConflict: "category_slug,slug" },
+      )
+      .select("updated_at")
+      .maybeSingle();
     if (error) {
       setSaveState({ status: "error", message: friendlyError(error.message) });
       return;
@@ -543,12 +575,13 @@ export function DrillsLibraryAdmin({
         make_it_harder: clean(drill.makeItHarder),
         make_it_easier: clean(drill.makeItEasier),
       };
-      const { error: twinError } = await supabase
+      const { data: twinRows, error: twinError } = await supabase
         .from("drills")
         .update(shared)
         .eq("category_slug", twin.category)
         .eq("drill_number", twin.number)
-        .eq("hidden", false);
+        .eq("hidden", false)
+        .select("updated_at");
       if (twinError) {
         twinFailed = true;
       } else {
@@ -559,6 +592,7 @@ export function DrillsLibraryAdmin({
             d.number === twin.number && d.saved
               ? {
                   ...d,
+                  updatedAt: twinRows?.[0]?.updated_at ?? d.updatedAt,
                   title: shared.title,
                   description: shared.description ?? "",
                   equipment: shared.equipment ?? "",
@@ -620,6 +654,7 @@ export function DrillsLibraryAdmin({
     }
 
     updateDrill({
+      updatedAt: savedRow?.updated_at ?? drill.updatedAt,
       videoPath,
       pdfPath,
       imagePath,
@@ -722,9 +757,24 @@ export function DrillsLibraryAdmin({
             .from("drills")
             .update({ sort_order: d.order })
             .eq("category_slug", categorySlug)
-            .eq("slug", d.slug),
+            .eq("slug", d.slug)
+            .select("slug, updated_at"),
         ),
     );
+    // Reordering touches each drill's "last changed" time — keep this page in
+    // step so the save safety check doesn't flag these drills as out of date.
+    const touched = new Map<string, string>();
+    for (const r of results) {
+      for (const row of r.data ?? []) touched.set(row.slug, row.updated_at);
+    }
+    if (touched.size) {
+      setLibrary((prev) => ({
+        ...prev,
+        [categorySlug]: prev[categorySlug].map((d) =>
+          touched.has(d.slug) ? { ...d, updatedAt: touched.get(d.slug) } : d,
+        ),
+      }));
+    }
     setOrderSaving(false);
     const failed = results.find((r) => r.error);
     if (failed?.error) {

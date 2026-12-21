@@ -67,6 +67,8 @@ export type Drill = {
   id?: string;
   /** When the drill was first saved — drives the "New drills" section. */
   createdAt?: string;
+  /** When the drill was last saved — the admin uses it to spot out-of-date pages. */
+  updatedAt?: string;
   /** Caitlyn's own fixed drill number — never changes when she reorders. */
   number?: number;
   /** Position in the category list (0-based); lower comes first. */

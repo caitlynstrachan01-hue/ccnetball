@@ -42,6 +42,7 @@ export type DrillRow = {
   session_slot: string | null;
   hidden: boolean;
   created_at?: string | null;
+  updated_at?: string | null;
   pdf_path?: string | null;
   coaching_points?: string[];
   drill_number?: number | null;
@@ -50,7 +51,7 @@ export type DrillRow = {
 };
 
 export const DRILL_ROW_COLUMNS =
-  "id, category_slug, slug, title, description, make_it_easier, make_it_harder, variations, video_path, duration_minutes, level, focus, sort_order, published, equipment, group_size, tags, age_groups, age_notes, session_slot, hidden, created_at";
+  "id, category_slug, slug, title, description, make_it_easier, make_it_harder, variations, video_path, duration_minutes, level, focus, sort_order, published, equipment, group_size, tags, age_groups, age_notes, session_slot, hidden, created_at, updated_at";
 
 /** Columns added by migration 0004 — loaded separately so older databases still work. */
 export const DRILL_ROW_COLUMNS_WITH_PDF = `${DRILL_ROW_COLUMNS}, pdf_path`;
@@ -107,6 +108,7 @@ function applyRow(
     ...base,
     id: row.id,
     createdAt: row.created_at ?? undefined,
+    updatedAt: row.updated_at ?? undefined,
     saved: true,
     // Before migration 0008 the list position doubled as the drill number.
     number: row.drill_number ?? row.sort_order + 1,
@@ -200,6 +202,7 @@ export function drillSlot(
   // Game drills live in the attack/defence categories; their tag puts them
   // in the session's match play block.
   const tags = (drill.tags ?? []).map((t) => t.toLowerCase());
-  if (tags.includes("half court") || tags.includes("match play")) return "scrimmage";
+  if (tags.includes("half court") || tags.includes("match play"))
+    return "scrimmage";
   return drill.sessionSlot ?? category.defaultSlot;
 }
