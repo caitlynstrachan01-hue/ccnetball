@@ -76,7 +76,8 @@ function toEditable(d: Drill, cat: DrillCategory): EditableDrill {
   return {
     ...d,
     description: d.description ?? "",
-    equipment: d.equipment ?? "",
+    equipment:
+      d.equipment ?? (d.saved ? "" : (cat.defaultEquipment ?? "")),
     groupSize: d.groupSize ?? (d.saved ? "" : (cat.defaultGroupSize ?? "")),
     coachingPoints: d.coachingPoints?.length ? d.coachingPoints : [""],
     instructions: d.instructions?.length ? d.instructions : [""],

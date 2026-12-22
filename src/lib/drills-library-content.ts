@@ -92,6 +92,8 @@ export type DrillCategory = {
   defaultDurationMinutes?: number;
   /** Group size filled in automatically on new drills (Caitlyn can change it). */
   defaultGroupSize?: string;
+  /** Equipment filled in automatically on new drills (Caitlyn can change it). */
+  defaultEquipment?: string;
   /** Starting text for new drills — Caitlyn edits or clears it per drill. */
   defaultText?: Pick<
     Drill,
@@ -236,6 +238,8 @@ export const DRILL_CATEGORIES: DrillCategory[] = [
   {
     slug: "attack-centre-pass",
     defaultSlot: "skill",
+    defaultEquipment: "1 ball, 1 whistle, 1 set of bibs",
+    defaultGroupSize: "Entire team",
     defaultText: {
       coachingPoints: [],
       makeItHarder: ["100% defence"],
