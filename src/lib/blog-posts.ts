@@ -39,6 +39,9 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "2026-12-23T06:00:00Z",
     readMinutes: 4,
     category: "Performance",
+    heroImage: "/blog/netball-summer-break.jpg",
+    heroImageAlt:
+      "Netballer doing pull-ups in the gym as part of cross-training over the summer break",
     body: [
       "It\u2019s been a long year of netball. Training, games, trials, carnivals and finals, often for more than one team. As we head into Christmas, the best thing many players can do for their netball is step away from it for a little while.",
       "But there\u2019s a right way to take a break, and getting it wrong can cost you when the new season comes around.",
