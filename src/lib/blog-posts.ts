@@ -12,10 +12,53 @@ export type BlogPost = {
   updated?: string;
   readMinutes: number;
   category: string;
+  /**
+   * Optional SEO title override. When set, used for the browser tab and
+   * search engines; the display title on the post itself stays as `title`.
+   * The site layout appends " · CCNetball" automatically.
+   */
+  metaTitle?: string;
   body: string[];
 };
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: "netball-shooting-practice-away-from-training",
+    title: "Shooting Practice for Netball — Why Team Training Isn't Enough",
+    metaTitle: "Netball Shooting Practice: How Much Is Enough?",
+    excerpt:
+      "Former Diamond Caitlyn Strachan on why netball shooters must practise away from team training, using shooting cards, shooting under fatigue and being fearless.",
+    date: "2027-01-10T23:00:00Z",
+    readMinutes: 4,
+    category: "Position",
+    body: [
+      "If you're a goal shooter or goal attack, here's a hard truth: team training alone won't make you a reliable shooter.",
+      "Team sessions are built around the whole group. There's structure, unit work, defence and game play to get through, and the goalers rarely get enough uninterrupted time at the post. If the only shots you put up all week are at training, you're turning up to the weekend underprepared.",
+      "The shooters who perform under pressure on game day are the ones doing the work when nobody's watching.",
+      "## Find the time away from training",
+      "Shooting practice doesn't need a full court booking or a coach standing over you. It just needs a ring, a ball and a bit of commitment:",
+      "- Arrive 15 minutes early to training. Use that time to get your eye in before warm-ups start.\n- Shoot in the backyard. A ring at home is one of the best investments a young shooter can have.\n- Head to the courts with your family. A parent or sibling can feed you the ball, rebound, or put a hand over your shot.",
+      "Little and often beats one big session. A few focused sessions spread across the week will do more for your consistency than one long one the night before a game.",
+      "## Use a shooting card",
+      "In a game, you're not taking the same shot over and over. Some shots you'll take out on stretch. Some you'll have time to find your flow. Some need a fake first. Some need a step back because a defender has strong hands over the top of you. And some you'll be falling out of court and still have to get the shot away.",
+      "That's why I love shooting cards. A shooting card is a simple list of the different shots you'll face in a game, with a target for each one. Work through it at each session and you'll practise the whole collection of shots, not just the easy ones under the post.",
+      "Here's the reality: if you don't practise a shot at training, you can't pull a rabbit out of a hat and expect to execute it well in a game.",
+      "## Shoot under fatigue",
+      "Nobody takes their shots in a game feeling fresh, calm and unpressured. You've just led hard, fought for position and received a ball under pressure, and now you have to stop, steady and score.",
+      "So train like that. A few ways to do it:",
+      "- Add agility before you shoot. A short burst of footwork, a sprint or a couple of hard leads, then put the shot up.\n- Use the drink breaks at training. When a drill finishes, before you grab a drink, quickly put up 10 shots. Do that every break and you'll be banking 10 shots under fatigue every single time.\n- Shoot after your fitness work. It's tougher, and that's the point.",
+      "Shooting with perfect technique when you're fresh is one thing. Holding that technique when your legs are tired and your heart's pounding is what wins games.",
+      "## A miss isn't always a miss",
+      "Here's something I tell my shooters. If you miss a shot but win your own rebound, that still counts as 100% in my book, because possession stays in our hands.",
+      "Shooting is about more than the ball dropping through the ring. It's about attacking the rebound, backing yourself for the next one and keeping the ball with your team.",
+      "## Be fearless at training",
+      "Training is where you're allowed to get it wrong. Try the shots that make you feel uncomfortable: the long-range shot, the step back, the one off balance. That's how you turn them into strengths.",
+      "The player who only practises the shots they're already good at will always be limited on game day. The player who's fearless at training walks onto court with every shot in their toolkit.",
+      "Want help building your shooting routine? Enquire about a shooting session with Caitlyn at ccnetball.com.",
+      "Written by Caitlyn Strachan",
+      "Caitlyn Strachan is a former Australian Diamond, triple ANZ Championship premiership player and founder of CC Netball.",
+    ],
+  },
   {
     slug: "netball-court-time-explained",
     title:

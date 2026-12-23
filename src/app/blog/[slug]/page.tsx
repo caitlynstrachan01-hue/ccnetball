@@ -37,12 +37,13 @@ export async function generateMetadata({
   const modifiedTime = post.updated
     ? new Date(post.updated).toISOString()
     : publishedTime;
+  const metaTitle = post.metaTitle ?? post.title;
   return {
-    title: post.title,
+    title: metaTitle,
     description: post.excerpt,
     alternates: { canonical: url },
     openGraph: {
-      title: post.title,
+      title: metaTitle,
       description: post.excerpt,
       type: "article",
       url,
