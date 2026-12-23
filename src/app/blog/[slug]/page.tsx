@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
 import {
@@ -38,6 +39,14 @@ export async function generateMetadata({
     ? new Date(post.updated).toISOString()
     : publishedTime;
   const metaTitle = post.metaTitle ?? post.title;
+  const ogImages = post.heroImage
+    ? [
+        {
+          url: post.heroImage,
+          alt: post.heroImageAlt ?? post.title,
+        },
+      ]
+    : undefined;
   return {
     title: metaTitle,
     description: post.excerpt,
@@ -50,7 +59,16 @@ export async function generateMetadata({
       publishedTime,
       modifiedTime,
       authors: ["Caitlyn Strachan"],
+      images: ogImages,
     },
+    twitter: ogImages
+      ? {
+          card: "summary_large_image",
+          title: metaTitle,
+          description: post.excerpt,
+          images: ogImages.map((i) => i.url),
+        }
+      : undefined,
   };
 }
 
@@ -160,6 +178,25 @@ export default async function BlogPostPage({
           </Reveal>
         </div>
       </section>
+
+      {post.heroImage && (
+        <section className="bg-card">
+          <div className="mx-auto max-w-4xl px-6 lg:px-10">
+            <Reveal>
+              <div className="relative mt-[-1px] aspect-[16/9] w-full overflow-hidden rounded-3xl border border-border/60 bg-muted">
+                <Image
+                  src={post.heroImage}
+                  alt={post.heroImageAlt ?? post.title}
+                  fill
+                  sizes="(min-width: 1024px) 896px, 100vw"
+                  className="object-cover"
+                  priority
+                />
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       <article className="py-16">
         <div className="mx-auto max-w-3xl px-6 lg:px-10">

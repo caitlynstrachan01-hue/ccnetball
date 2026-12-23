@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Calendar, Clock } from "lucide-react";
+import Image from "next/image";
+import { Calendar, Clock } from "lucide-react";
 import { getPublishedPosts } from "@/lib/blog-posts";
 
 // Revalidate hourly so scheduled posts auto-publish on their date without
@@ -47,26 +48,39 @@ export default function BlogPage() {
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
-                className="group flex flex-col rounded-2xl border border-border/70 bg-card p-7 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5"
               >
-                <span className="inline-flex w-fit rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
-                  {post.category}
-                </span>
-                <h2 className="mt-4 font-display text-xl font-bold leading-snug">
-                  {post.title}
-                </h2>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
-                  {post.excerpt}
-                </p>
-                <div className="mt-6 flex items-center gap-4 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="size-3.5" />
-                    {dateFormat.format(new Date(post.date))}
+                {post.heroImage && (
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
+                    <Image
+                      src={post.heroImage}
+                      alt={post.heroImageAlt ?? post.title}
+                      fill
+                      sizes="(min-width: 768px) 400px, 100vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-1 flex-col p-7">
+                  <span className="inline-flex w-fit rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+                    {post.category}
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="size-3.5" />
-                    {post.readMinutes} min read
-                  </span>
+                  <h2 className="mt-4 font-display text-xl font-bold leading-snug">
+                    {post.title}
+                  </h2>
+                  <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                    {post.excerpt}
+                  </p>
+                  <div className="mt-6 flex items-center gap-4 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="size-3.5" />
+                      {dateFormat.format(new Date(post.date))}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="size-3.5" />
+                      {post.readMinutes} min read
+                    </span>
+                  </div>
                 </div>
               </Link>
             ))}

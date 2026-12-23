@@ -18,6 +18,14 @@ export type BlogPost = {
    * The site layout appends " · CCNetball" automatically.
    */
   metaTitle?: string;
+  /**
+   * Optional featured image. Shown as the banner on the post page, as the
+   * thumbnail on the blog listing, and as the social-share preview image
+   * (Open Graph / Twitter). Path is site-relative (e.g. "/blog/foo.jpg").
+   */
+  heroImage?: string;
+  /** Required when `heroImage` is set — alt text for accessibility + SEO. */
+  heroImageAlt?: string;
   body: string[];
 };
 
@@ -31,6 +39,9 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "2027-01-10T23:00:00Z",
     readMinutes: 4,
     category: "Position",
+    heroImage: "/blog/netball-shooting-practice.jpg",
+    heroImageAlt:
+      "Junior netball shooter practising goals at an outdoor court",
     body: [
       "If you're a goal shooter or goal attack, here's a hard truth: team training alone won't make you a reliable shooter.",
       "Team sessions are built around the whole group. There's structure, unit work, defence and game play to get through, and the goalers rarely get enough uninterrupted time at the post. If the only shots you put up all week are at training, you're turning up to the weekend underprepared.",
